@@ -9,7 +9,7 @@ logger = logging.getLogger(__name__)
 
 class WindowDMD:
     """WindowDMD is a class that implements window dynamic mode decomposition
-    The time complexity (multiply–add operation for one iteration) is O(8n^2),
+    The time complexity (multiplyâ€“add operation for one iteration) is O(8n^2),
     and space complexity is O(2wn+2n^2), where n is the state dimension, w is
     the window size.
 
@@ -96,31 +96,7 @@ class WindowDMD:
             Xw (np.ndarray): 2D array, shape (n, w), matrix [x(1),x(2),...x(w)]
             Yw (np.ndarray): 2D array, shape (n, w), matrix [y(1),y(2),...y(w)]
         """
-        # input check
-        assert Xw is not None and Yw is not None
-        Xw, Yw = np.array(Xw), np.array(Yw)
-        assert Xw.shape == Yw.shape
-        assert Xw.shape == (self.n, self.w)
-        assert np.linalg.matrix_rank(Xw) == self.n
-
-        # initialize Xw, Yw queue
-        for i in range(self.w):
-            self.Xw.append(Xw[:, i])
-            self.Yw.append(Yw[:, i])
-
-        # initialize A, P
-        # scale Xw Yw
-        weight = np.sqrt(self.weighting) ** range(self.w - 1, -1, -1)
-        Xwhat, Ywhat = weight * Xw, weight * Yw
-        # initialie A and P
-        self.A = Ywhat.dot(np.linalg.pinv(Xwhat))
-        self.P = np.linalg.inv(Xwhat.dot(Xwhat.T)) / self.weighting
-
-        # timestep
-        self.timestep += self.w
-
-        # mark the model as ready
-        self.ready = True
+        pass
 
     def update(self, x: np.ndarray, y: np.ndarray) -> None:
         """Update the DMD computation by sliding the finite time window forward
@@ -139,42 +115,7 @@ class WindowDMD:
         Raises:
             Exception: if Not initialized yet! Need to call self.initialize(Xw, Yw)
         """
-        if not self.ready:
-            raise Exception(
-                "Not initialized yet! Need to call self.initialize(Xw, Yw)")
-
-        # input check
-        assert x is not None and y is not None
-        x, y = np.array(x), np.array(y)
-
-        assert np.array(x).shape == np.array(y).shape
-        assert np.array(x).shape[0] == self.n
-
-        # define old snapshots to be discarded
-        xold, yold = self.Xw.popleft(), self.Yw.popleft()
-        # Update recent w snapshots
-        self.Xw.append(x)
-        self.Yw.append(y)
-
-        # direct rank-2 update
-        # define matrices
-        U, V = np.column_stack((xold, x)), np.column_stack((yold, y))
-        C = np.diag([-((self.weighting) ** (self.w)), 1])
-        # compute PkU matrix matrix product beforehand
-        PkU = self.P.dot(U)
-        # compute AkU matrix matrix product beforehand
-        AkU = self.A.dot(U)
-        # compute Gamma
-        Gamma = np.linalg.inv(np.linalg.inv(C) + U.T.dot(PkU))
-        # update A
-        self.A += (V - AkU).dot(Gamma).dot(PkU.T)
-        # update P
-        self.P = (self.P - PkU.dot(Gamma).dot(PkU.T)) / self.weighting
-        # ensure P is SPD by taking its symmetric part
-        self.P = (self.P + self.P.T) / 2
-
-        # time step + 1
-        self.timestep += 1
+        pass
 
     def computemodes(self) -> Tuple[np.ndarray, np.ndarray]:
         """Compute and return DMD eigenvalues and DMD modes at current time step
@@ -186,8 +127,4 @@ class WindowDMD:
         Returns:
             Tuple[np.ndarray, np.ndarray]: DMD eigenvalues and DMD modes
         """
-        if not self.ready:
-            raise Exception(
-                "Not initialized yet! Need to call self.initialize(Xw, Yw)")
-        evals, modes = np.linalg.eig(self.A)
-        return evals, modes
+        pass
